@@ -11,34 +11,31 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     
     steps:
     - name: Checkout
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
       
     - name: Setup Theos
       run: |
-        sudo apt-get update
-        sudo apt-get install -y curl git perl clang make fakeroot
+        brew install ldid
         bash <(curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos)
-        echo "THEOS=$HOME/theos" >> $GITHUB_ENV
         
     - name: Build Package
       run: |
-        export THEOS=$HOME/theos
+        export THEOS=~/theos
         export PATH=$THEOS/bin:$PATH
         make package FINALPACKAGE=1
         
     - name: Rename Package
       run: |
-        # 查找生成的 .deb 文件
         DEB_FILE=$(find packages -name "*.deb" | head -n 1)
-        # 重命名为固定名称
         cp "$DEB_FILE" JDCookieGrabber.deb
+        ls -lh JDCookieGrabber.deb
         
     - name: Upload Artifact
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: JDCookieGrabber
         path: JDCookieGrabber.deb

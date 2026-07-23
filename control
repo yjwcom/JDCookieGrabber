@@ -1,0 +1,12 @@
+Package: com.github.jdcookiegrabber
+Name: JD Cookie Grabber
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: 自动捕获京东App的Cookie并保存到 /var/mobile/Documents/jd_cookie.txt 文件
+ 支持京东主App和极速版，自动监控Cookie变化并实时保存
+ 适用于越狱设备的自动化工具
+Maintainer: Anonymous
+Author: Anonymous
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000), firmware (>= 14.0)
+Icon: https://raw.githubusercontent.com/username/JDCookieGrabber/main/icon.png

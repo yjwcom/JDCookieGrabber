@@ -1,0 +1,26 @@
+# Theos
+.theos/
+packages/
+*.deb
+.debmake/
+obj/
+
+# macOS
+.DS_Store
+._*
+
+# Build artifacts
+*.o
+*.dylib
+
+# Xcode
+xcuserdata/
+*.xcworkspace/
+*.xcodeproj/
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

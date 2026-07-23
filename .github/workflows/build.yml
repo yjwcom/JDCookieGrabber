@@ -11,28 +11,28 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
+    container:
+      image: theos/theos:latest
     
     steps:
     - name: Checkout
       uses: actions/checkout@v4
       
-    - name: Setup Theos
-      run: |
-        brew install ldid
-        bash <(curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos)
-        
     - name: Build Package
       run: |
-        export THEOS=~/theos
-        export PATH=$THEOS/bin:$PATH
         make package FINALPACKAGE=1
         
-    - name: Rename Package
+    - name: Prepare Artifact
       run: |
-        DEB_FILE=$(find packages -name "*.deb" | head -n 1)
-        cp "$DEB_FILE" JDCookieGrabber.deb
-        ls -lh JDCookieGrabber.deb
+        DEB_FILE=$(find packages -name "*.deb" 2>/dev/null | head -n 1)
+        if [ -f "$DEB_FILE" ]; then
+          cp "$DEB_FILE" JDCookieGrabber.deb
+          ls -lh JDCookieGrabber.deb
+        else
+          echo "Error: .deb file not found"
+          exit 1
+        fi
         
     - name: Upload Artifact
       uses: actions/upload-artifact@v4
@@ -49,23 +49,45 @@ jobs:
           ## JD Cookie Grabber v${{ github.ref_name }}
           
           ### 安装方法
-          1. 下载 `JDCookieGrabber.deb`
-          2. 传输到越狱设备：`scp JDCookieGrabber.deb root@<设备IP>:/var/root/`
-          3. SSH 连接设备并安装：`dpkg -i /var/root/JDCookieGrabber.deb`
-          4. 重启 SpringBoard：`killall -9 SpringBoard`
-          5. 打开京东 App 并登录
-          6. Cookie 保存在：`/var/mobile/Documents/jd_cookie.txt`
+          ```bash
+          # 1. 下载 JDCookieGrabber.deb
           
-          ### 功能
-          - ✅ 自动捕获京东 App 的所有 Cookie
+          # 2. 传输到越狱设备
+          scp JDCookieGrabber.deb root@<设备IP>:/var/root/
+          
+          # 3. SSH 连接设备并安装
+          ssh root@<设备IP>
+          dpkg -i /var/root/JDCookieGrabber.deb
+          killall -9 SpringBoard
+          
+          # 4. 打开京东 App 并登录
+          
+          # 5. 查看 Cookie
+          cat /var/mobile/Documents/jd_cookie.txt
+          ```
+          
+          ### 功能特性
+          - ✅ 自动捕获京东 App 的所有 Cookie（包括 pt_key、pt_pin）
           - ✅ 支持京东主 App (com.360buy.jdmobile)
-          - ✅ 实时监控 Cookie 变化
-          - ✅ 支持 NSURLSession 和 WKWebView
-          - ✅ 兼容 iOS 14.0+
+          - ✅ 实时监控 Cookie 变化并自动保存
+          - ✅ 支持 NSHTTPCookieStorage、NSURLSession、WKWebView
+          - ✅ 异步写入，不影响 App 性能
           
-          ### 兼容性
-          - iOS 14.0 - 17.x
-          - 需要越狱环境（Dopamine/palera1n/Taurine/unc0ver）
-          - 需要 MobileSubstrate/Substrate/libhooker
+          ### 系统要求
+          - **iOS 版本**: 14.0 - 17.x
+          - **越狱工具**: Dopamine / palera1n / Taurine / unc0ver / Odyssey
+          - **依赖**: MobileSubstrate / Cydia Substrate / libhooker
+          - **架构**: arm64（iPhone 5s 及以后）
+          
+          ### 使用说明
+          1. 安装插件后，打开京东 App
+          2. 登录账号并正常使用（浏览商品等）
+          3. Cookie 自动保存到 `/var/mobile/Documents/jd_cookie.txt`
+          4. 导出到电脑：`scp root@<设备IP>:/var/mobile/Documents/jd_cookie.txt ./`
+          
+          ### 故障排查
+          - **插件未生效**: 检查 `dpkg -l | grep jdcookie` 并重启 SpringBoard
+          - **App 闪退**: 安装反越狱检测插件（Shadow / Liberty Lite）
+          - **Cookie 为空**: 确认已登录并在 App 内操作
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
